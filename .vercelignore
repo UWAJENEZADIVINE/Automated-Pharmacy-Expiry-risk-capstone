@@ -1,0 +1,6 @@
+data/raw
+data/datasets
+sample_data
+frontend/node_modules
+*.docx
+*.pdf
