@@ -50,7 +50,3 @@ This phase focuses on examining the pharmacy supply chain dataset, identifying e
 
 The project aims to improve inventory accuracy, reduce losses caused by expired medicines, support timely identification of expiry risks, and ensure that patients receive safe and valid medicines.
 
-## Project Progress
-
-- [x] Phase I – Business Process Modeling
-- [x] Phase II – Data Understanding and Database Design
