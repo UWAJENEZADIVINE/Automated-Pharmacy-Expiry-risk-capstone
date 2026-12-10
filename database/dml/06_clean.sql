@@ -5,25 +5,18 @@ Student ID: 20251SEN234
 Group: D Friday
 Project: Automated Pharmacy Supply Chain and Expiry Risk Monitoring
 Script: 06_clean.sql
-Purpose: Trim whitespace and prepare imported staging data.
+Purpose: Clean whitespace in all seven staging tables.
 */
 
-UPDATE stg_categories
+SET SERVEROUTPUT ON
+
+-- 1. Clean categories
+UPDATE DIVINE_ADMIN.STG_CATEGORIES
 SET category_id = TRIM(category_id),
     name = TRIM(name);
 
-UPDATE stg_suppliers
-SET supplier_id = TRIM(supplier_id),
-    name = TRIM(name),
-    city = TRIM(city);
-
-UPDATE stg_branches
-SET branch_id = TRIM(branch_id),
-    name = TRIM(name),
-    city = TRIM(city),
-    area = TRIM(area);
-
-UPDATE stg_medicines
+-- 2. Clean medicines
+UPDATE DIVINE_ADMIN.STG_MEDICINES
 SET medicine_id = TRIM(medicine_id),
     name = TRIM(name),
     category_id = TRIM(category_id),
@@ -33,7 +26,21 @@ SET medicine_id = TRIM(medicine_id),
     base_price = TRIM(base_price),
     demand_profile = TRIM(demand_profile);
 
-UPDATE stg_batches
+-- 3. Clean suppliers
+UPDATE DIVINE_ADMIN.STG_SUPPLIERS
+SET supplier_id = TRIM(supplier_id),
+    name = TRIM(name),
+    city = TRIM(city);
+
+-- 4. Clean branches
+UPDATE DIVINE_ADMIN.STG_BRANCHES
+SET branch_id = TRIM(branch_id),
+    name = TRIM(name),
+    city = TRIM(city),
+    area = TRIM(area);
+
+-- 5. Clean batches
+UPDATE DIVINE_ADMIN.STG_BATCHES
 SET batch_id = TRIM(batch_id),
     medicine_id = TRIM(medicine_id),
     supplier_id = TRIM(supplier_id),
@@ -42,7 +49,8 @@ SET batch_id = TRIM(batch_id),
     initial_quantity = TRIM(initial_quantity),
     purchase_price = TRIM(purchase_price);
 
-UPDATE stg_purchases
+-- 6. Clean purchases
+UPDATE DIVINE_ADMIN.STG_PURCHASES
 SET purchase_id = TRIM(purchase_id),
     date_text = TRIM(date_text),
     branch_id = TRIM(branch_id),
@@ -53,7 +61,8 @@ SET purchase_id = TRIM(purchase_id),
     unit_purchase_price = TRIM(unit_purchase_price),
     total_cost = TRIM(total_cost);
 
-UPDATE stg_sales
+-- 7. Clean sales
+UPDATE DIVINE_ADMIN.STG_SALES
 SET transaction_id = TRIM(transaction_id),
     transaction_date = TRIM(transaction_date),
     branch_id = TRIM(branch_id),
@@ -66,18 +75,4 @@ SET transaction_id = TRIM(transaction_id),
 
 COMMIT;
 
--- Check staging record counts
-SELECT 'CATEGORIES' AS source_name, COUNT(*) AS total_records
-FROM stg_categories
-UNION ALL
-SELECT 'SUPPLIERS', COUNT(*) FROM stg_suppliers
-UNION ALL
-SELECT 'BRANCHES', COUNT(*) FROM stg_branches
-UNION ALL
-SELECT 'MEDICINES', COUNT(*) FROM stg_medicines
-UNION ALL
-SELECT 'BATCHES', COUNT(*) FROM stg_batches
-UNION ALL
-SELECT 'PURCHASES', COUNT(*) FROM stg_purchases
-UNION ALL
-SELECT 'SALES', COUNT(*) FROM stg_sales;
+PROMPT Staging data whitespace cleaning completed.

@@ -5,40 +5,57 @@ Student ID: 20251SEN234
 Group: D Friday
 Project: Automated Pharmacy Supply Chain and Expiry Risk Monitoring
 Script: 02_constraints.sql
-Purpose: Verify database constraints.
+Purpose: Verify primary keys, foreign keys and check constraints.
 */
 
--- Check primary keys, foreign keys and other constraints
-SELECT table_name,
-       constraint_name,
-       constraint_type,
-       status,
-       validated
+-- 1. Display all constraints on the seven tables
+SELECT
+    table_name,
+    constraint_name,
+    constraint_type,
+    status
 FROM user_constraints
 WHERE table_name IN (
     'CATEGORIES',
+    'MEDICINES',
     'SUPPLIERS',
     'BRANCHES',
-    'MEDICINES',
     'BATCHES',
     'PURCHASES',
     'SALES'
 )
-ORDER BY table_name, constraint_type;
+ORDER BY table_name, constraint_type, constraint_name;
 
--- Check constrained columns
-SELECT table_name,
-       constraint_name,
-       column_name,
-       position
-FROM user_cons_columns
+-- 2. Verify that no constraints are disabled
+SELECT
+    table_name,
+    constraint_name,
+    status
+FROM user_constraints
 WHERE table_name IN (
     'CATEGORIES',
+    'MEDICINES',
     'SUPPLIERS',
     'BRANCHES',
-    'MEDICINES',
     'BATCHES',
     'PURCHASES',
     'SALES'
 )
-ORDER BY table_name, constraint_name, position;
+AND status <> 'ENABLED';
+
+-- 3. Count constraints by type
+SELECT
+    constraint_type,
+    COUNT(*) AS total_constraints
+FROM user_constraints
+WHERE table_name IN (
+    'CATEGORIES',
+    'MEDICINES',
+    'SUPPLIERS',
+    'BRANCHES',
+    'BATCHES',
+    'PURCHASES',
+    'SALES'
+)
+GROUP BY constraint_type
+ORDER BY constraint_type;

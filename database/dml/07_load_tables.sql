@@ -5,94 +5,74 @@ Student ID: 20251SEN234
 Group: D Friday
 Project: Automated Pharmacy Supply Chain and Expiry Risk Monitoring
 Script: 07_load_tables.sql
-Purpose: Load cleaned staging data into normalized tables.
+Purpose: Load staging data into normalized tables.
 */
 
 SET DEFINE OFF
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
--- 1. Load categories
-INSERT INTO categories (category_id, name)
-SELECT TRIM(category_id), TRIM(name)
-FROM stg_categories;
+-- 1. Categories
+INSERT INTO DIVINE_ADMIN.CATEGORIES (CATEGORY_ID, NAME)
+SELECT TRIM(CATEGORY_ID), TRIM(NAME)
+FROM DIVINE_ADMIN.STG_CATEGORIES;
 
--- 2. Load suppliers
-INSERT INTO suppliers (supplier_id, name, city)
-SELECT TRIM(supplier_id), TRIM(name), TRIM(city)
-FROM stg_suppliers;
+-- 2. Suppliers
+INSERT INTO DIVINE_ADMIN.SUPPLIERS (SUPPLIER_ID, NAME, CITY)
+SELECT TRIM(SUPPLIER_ID), TRIM(NAME), TRIM(CITY)
+FROM DIVINE_ADMIN.STG_SUPPLIERS;
 
--- 3. Load branches
-INSERT INTO branches (branch_id, name, city, area)
-SELECT TRIM(branch_id), TRIM(name), TRIM(city), TRIM(area)
-FROM stg_branches;
+-- 3. Branches
+INSERT INTO DIVINE_ADMIN.BRANCHES (BRANCH_ID, NAME, CITY, AREA)
+SELECT TRIM(BRANCH_ID), TRIM(NAME), TRIM(CITY), TRIM(AREA)
+FROM DIVINE_ADMIN.STG_BRANCHES;
 
--- 4. Load medicines
-INSERT INTO medicines (
-    medicine_id, name, category_id, manufacturer,
-    dosage_form, strength, base_price, demand_profile
-)
-SELECT
-    TRIM(medicine_id),
-    TRIM(name),
-    TRIM(category_id),
-    TRIM(manufacturer),
-    TRIM(dosage_form),
-    TRIM(strength),
-    TO_NUMBER(TRIM(base_price)),
-    TRIM(demand_profile)
-FROM stg_medicines;
+-- 4. Medicines
+INSERT INTO DIVINE_ADMIN.MEDICINES
+(MEDICINE_ID, NAME, CATEGORY_ID, MANUFACTURER,
+ DOSAGE_FORM, STRENGTH, BASE_PRICE, DEMAND_PROFILE)
+SELECT TRIM(MEDICINE_ID), TRIM(NAME), TRIM(CATEGORY_ID),
+TRIM(MANUFACTURER), TRIM(DOSAGE_FORM), TRIM(STRENGTH),
+TO_NUMBER(TRIM(BASE_PRICE)), TRIM(DEMAND_PROFILE)
+FROM DIVINE_ADMIN.STG_MEDICINES;
 
--- 5. Load batches
-INSERT INTO batches (
-    batch_id, medicine_id, supplier_id,
-    manufacture_date, expiry_date,
-    initial_quantity, purchase_price
-)
-SELECT
-    TRIM(batch_id),
-    TRIM(medicine_id),
-    TRIM(supplier_id),
-    TO_DATE(TRIM(manufacture_date), 'MM/DD/YYYY'),
-    TO_DATE(TRIM(expiry_date), 'MM/DD/YYYY'),
-    TO_NUMBER(TRIM(initial_quantity)),
-    TO_NUMBER(TRIM(purchase_price))
-FROM stg_batches;
+-- 5. Batches
+INSERT INTO DIVINE_ADMIN.BATCHES
+(BATCH_ID, MEDICINE_ID, SUPPLIER_ID, MANUFACTURE_DATE,
+ EXPIRY_DATE, INITIAL_QUANTITY, PURCHASE_PRICE)
+SELECT TRIM(BATCH_ID), TRIM(MEDICINE_ID),
+NULLIF(TRIM(SUPPLIER_ID), ''),
+TO_DATE(TRIM(MANUFACTURE_DATE), 'MM/DD/YYYY'),
+TO_DATE(TRIM(EXPIRY_DATE), 'MM/DD/YYYY'),
+TO_NUMBER(TRIM(INITIAL_QUANTITY)),
+TO_NUMBER(TRIM(PURCHASE_PRICE))
+FROM DIVINE_ADMIN.STG_BATCHES;
 
--- 6. Load purchases
-INSERT INTO purchases (
-    purchase_id, purchase_date, branch_id,
-    supplier_id, medicine_id, batch_id,
-    quantity, unit_purchase_price, total_cost
-)
-SELECT
-    TRIM(purchase_id),
-    TO_DATE(TRIM(date_text), 'YYYY-MM-DD'),
-    TRIM(branch_id),
-    TRIM(supplier_id),
-    TRIM(medicine_id),
-    TRIM(batch_id),
-    TO_NUMBER(TRIM(quantity)),
-    TO_NUMBER(TRIM(unit_purchase_price)),
-    TO_NUMBER(TRIM(total_cost))
-FROM stg_purchases;
+-- 6. Purchases
+INSERT INTO DIVINE_ADMIN.PURCHASES
+(PURCHASE_ID, PURCHASE_DATE, BRANCH_ID, SUPPLIER_ID,
+ MEDICINE_ID, BATCH_ID, QUANTITY, UNIT_PURCHASE_PRICE, TOTAL_COST)
+SELECT TRIM(PURCHASE_ID),
+TO_DATE(TRIM(DATE_TEXT), 'YYYY-MM-DD'),
+TRIM(BRANCH_ID), NULLIF(TRIM(SUPPLIER_ID), ''),
+TRIM(MEDICINE_ID), TRIM(BATCH_ID),
+TO_NUMBER(TRIM(QUANTITY)),
+TO_NUMBER(TRIM(UNIT_PURCHASE_PRICE)),
+TO_NUMBER(TRIM(TOTAL_COST))
+FROM DIVINE_ADMIN.STG_PURCHASES;
 
--- 7. Load sales
-INSERT INTO sales (
-    transaction_id, transaction_date, branch_id,
-    medicine_id, batch_id, quantity,
-    unit_selling_price, discount, total_amount
-)
-SELECT
-    TRIM(transaction_id),
-    TO_DATE(TRIM(transaction_date), 'YYYY-MM-DD'),
-    TRIM(branch_id),
-    TRIM(medicine_id),
-    TRIM(batch_id),
-    TO_NUMBER(TRIM(quantity)),
-    TO_NUMBER(TRIM(unit_selling_price)),
-    TO_NUMBER(TRIM(discount)),
-    TO_NUMBER(TRIM(total_amount))
-FROM stg_sales;
+-- 7. Sales
+INSERT INTO DIVINE_ADMIN.SALES
+(TRANSACTION_ID, TRANSACTION_DATE, BRANCH_ID, MEDICINE_ID,
+ BATCH_ID, QUANTITY, UNIT_SELLING_PRICE, DISCOUNT, TOTAL_AMOUNT)
+SELECT TRIM(TRANSACTION_ID),
+TO_DATE(TRIM(TRANSACTION_DATE), 'YYYY-MM-DD'),
+TRIM(BRANCH_ID), TRIM(MEDICINE_ID), TRIM(BATCH_ID),
+TO_NUMBER(TRIM(QUANTITY)),
+TO_NUMBER(TRIM(UNIT_SELLING_PRICE)),
+NVL(TO_NUMBER(NULLIF(TRIM(DISCOUNT), '')), 0),
+TO_NUMBER(TRIM(TOTAL_AMOUNT))
+FROM DIVINE_ADMIN.STG_SALES;
 
 COMMIT;
 
-
+PROMPT Phase IV data loading completed successfully.
