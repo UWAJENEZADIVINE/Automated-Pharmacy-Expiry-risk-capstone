@@ -1,0 +1,22 @@
+/*
+Name: Uwajeneza Divine
+Student ID: 20251SEN234
+Group: D Friday
+Project: Automated Pharmacy Supply Chain and Expiry Risk Monitoring
+Script: 00_create_batch_expiry_alerts.sql
+Purpose: Store expiry-risk alerts for pharmacy batches.
+*/
+
+CREATE TABLE DIVINE_ADMIN.BATCH_EXPIRY_ALERTS (
+    ALERT_ID NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    BATCH_ID VARCHAR2(20) NOT NULL,
+    EXPIRY_DATE DATE NOT NULL,
+    DAYS_TO_EXPIRY NUMBER NOT NULL,
+    ALERT_LEVEL VARCHAR2(20) NOT NULL,
+    ALERT_DATE DATE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT FK_ALERT_BATCH
+        FOREIGN KEY (BATCH_ID)
+        REFERENCES DIVINE_ADMIN.BATCHES(BATCH_ID),
+    CONSTRAINT CK_ALERT_LEVEL
+        CHECK (ALERT_LEVEL IN ('EXPIRED', 'CRITICAL', 'WARNING'))
+);
